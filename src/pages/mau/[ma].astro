@@ -96,6 +96,7 @@ const moTa = m.an
               href={`https://m.me/${caiDat.messenger}`}
               target="_blank"
               rel="noopener"
+              data-app={`fb-messenger://user-thread/${caiDat.messenger_id}`}
             >
               <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
                 <path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.15.26.35.27.57l.05 1.78a.8.8 0 0 0 1.12.71l1.98-.87c.17-.08.36-.09.53-.04.91.25 1.88.38 2.91.38 5.64 0 10-4.13 10-9.7S17.64 2 12 2zm6 7.46-2.94 4.66a1.5 1.5 0 0 1-2.17.4l-2.34-1.75a.6.6 0 0 0-.72 0l-3.16 2.4c-.42.32-.97-.18-.69-.63l2.94-4.66a1.5 1.5 0 0 1 2.17-.4l2.34 1.75a.6.6 0 0 0 .72 0l3.16-2.4c.42-.32.97.18.69.63z" />
@@ -210,12 +211,28 @@ const moTa = m.an
   // Messenger không cho điền sẵn tin nhắn, nên sao chép mẫu trước rồi để link m.me mở cuộc trò chuyện
   // (không chặn việc mở link: sao chép bắt đầu ngay trong cú bấm nên trình duyệt vẫn cho phép).
   const gui = document.getElementById('gui-tho') as HTMLAnchorElement | null;
-  gui?.addEventListener('click', () => {
+  // iPhone/iPad: link m.me hay bị Safari mở thành trang web rồi dẫn sang App Store,
+  // nên mở thẳng app bằng fb-messenger://. Máy chưa cài Messenger thì sau một lúc chuyển về m.me.
+  const laIOS =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  gui?.addEventListener('click', (e) => {
     const text = `${tenMau()}\n${linkMau()}`;
     saoChep(text).then((ok) => {
       if (ok) thongBao('Đã sao chép mẫu, dán vào Messenger để gửi');
       else hienChepTay(text);
     });
+
+    const a = e.currentTarget as HTMLAnchorElement;
+    if (laIOS && a.dataset.app) {
+      e.preventDefault();
+      location.href = a.dataset.app;
+      // App mở được thì trang bị ẩn đi; còn hiện và đang được dùng (không có hộp thoại hỏi) → chưa cài app.
+      setTimeout(() => {
+        if (!document.hidden && document.hasFocus()) location.href = a.href;
+      }, 2500);
+    }
   });
 
   // ---- Share: bảng chia sẻ của điện thoại, tin nhắn có sẵn link mẫu (không cần dán) ----
