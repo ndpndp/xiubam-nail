@@ -89,14 +89,29 @@ const moTa = m.an
             <button type="button" class="btn btn-primary" id="sao-chep" data-ma={m.ma} data-ten={m.ten}>
               Sao chép mẫu
             </button>
-            <button type="button" class="btn btn-share" id="gui-tho">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="send-row">
+            <a
+              class="btn btn-share"
+              id="gui-tho"
+              href={`https://m.me/${caiDat.messenger}`}
+              target="_blank"
+              rel="noopener"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.15.26.35.27.57l.05 1.78a.8.8 0 0 0 1.12.71l1.98-.87c.17-.08.36-.09.53-.04.91.25 1.88.38 2.91.38 5.64 0 10-4.13 10-9.7S17.64 2 12 2zm6 7.46-2.94 4.66a1.5 1.5 0 0 1-2.17.4l-2.34-1.75a.6.6 0 0 0-.72 0l-3.16 2.4c-.42.32-.97-.18-.69-.63l2.94-4.66a1.5 1.5 0 0 1 2.17-.4l2.34 1.75a.6.6 0 0 0 .72 0l3.16-2.4c.42-.32.97.18.69.63z" />
+              </svg>
+              Gửi {caiDat.ten_tho}
+            </a>
+            <!-- Hiện ra khi trình duyệt có bảng chia sẻ (điện thoại): chọn Zalo, Messenger… -->
+            <button type="button" class="btn btn-share btn-share-other" id="chia-se" hidden>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
                 <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
               </svg>
-              Gửi {caiDat.ten_tho}
+              Share
             </button>
-            <p class="hint">Chọn Zalo hoặc Messenger để gửi mẫu cho thợ</p>
+            </div>
+            <p class="hint">Gửi {caiDat.ten_tho}: mở Messenger, dán mẫu rồi gửi</p>
           </div>
 
           <p class="toast" id="thong-bao" role="status" aria-live="polite"></p>
@@ -169,33 +184,7 @@ const moTa = m.an
   const linkMau = () => location.origin + location.pathname;
   const tenMau = () => `${btn?.dataset.ma} – ${btn?.dataset.ten}`;
 
-  // ---- Gửi cho thợ: mở bảng chia sẻ của điện thoại (Zalo, Messenger…) ----
-  const gui = document.getElementById('gui-tho') as HTMLButtonElement | null;
-  gui?.addEventListener('click', async () => {
-    const data = { title: tenMau(), text: tenMau(), url: linkMau() };
-    if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
-      try {
-        await navigator.share(data);
-      } catch {
-        /* khách bấm huỷ hoặc trình duyệt chặn: không làm gì */
-      }
-      return;
-    }
-    // Trình duyệt không có bảng chia sẻ (thường là máy tính): sao chép để khách tự dán.
-    if (await saoChep(`${tenMau()}\n${linkMau()}`)) {
-      thongBao('Đã sao chép, mở Zalo hoặc Messenger rồi dán cho thợ');
-    } else {
-      btn?.click();
-    }
-  });
-
-  btn?.addEventListener('click', async () => {
-    const text = `${tenMau()}\n${linkMau()}`;
-    if (await saoChep(text)) {
-      if (manual) manual.hidden = true;
-      thongBao('Đã sao chép');
-      return;
-    }
+  function hienChepTay(text: string) {
     if (manual) {
       const ta = manual.querySelector('textarea')!;
       ta.value = text;
@@ -205,5 +194,40 @@ const moTa = m.an
       ta.setSelectionRange(0, text.length);
       manual.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+  }
+
+  btn?.addEventListener('click', async () => {
+    const text = `${tenMau()}\n${linkMau()}`;
+    if (await saoChep(text)) {
+      if (manual) manual.hidden = true;
+      thongBao('Đã sao chép');
+      return;
+    }
+    hienChepTay(text);
   });
+
+  // ---- Gửi cho thợ qua Messenger ----
+  // Messenger không cho điền sẵn tin nhắn, nên sao chép mẫu trước rồi để link m.me mở cuộc trò chuyện
+  // (không chặn việc mở link: sao chép bắt đầu ngay trong cú bấm nên trình duyệt vẫn cho phép).
+  const gui = document.getElementById('gui-tho') as HTMLAnchorElement | null;
+  gui?.addEventListener('click', () => {
+    const text = `${tenMau()}\n${linkMau()}`;
+    saoChep(text).then((ok) => {
+      if (ok) thongBao('Đã sao chép mẫu, dán vào Messenger để gửi');
+      else hienChepTay(text);
+    });
+  });
+
+  // ---- Share: bảng chia sẻ của điện thoại, tin nhắn có sẵn link mẫu (không cần dán) ----
+  const share = document.getElementById('chia-se') as HTMLButtonElement | null;
+  if (share && navigator.share) {
+    share.hidden = false;
+    share.addEventListener('click', async () => {
+      try {
+        await navigator.share({ title: tenMau(), text: tenMau(), url: linkMau() });
+      } catch {
+        /* khách bấm huỷ: không làm gì */
+      }
+    });
+  }
 </script>

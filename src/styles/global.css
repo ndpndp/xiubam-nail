@@ -378,12 +378,28 @@ a {
   max-width: 608px;
 }
 
-/* Nút "Gửi Trâm Xíu": nút viền, nằm dưới nút Sao chép mẫu */
-.btn-share {
-  width: 100%;
+/* Hàng dưới nút Sao chép mẫu: "Gửi Trâm Xíu" (Messenger) + "Share" (bảng chia sẻ) */
+.send-row {
+  display: flex;
   gap: 8px;
-  margin-top: 8px;
+  max-width: 608px;
+  margin: 8px auto 0;
+}
+
+.btn-share {
+  flex: 1;
+  gap: 8px;
+  padding: 0 14px;
   font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.btn-share-other {
+  flex: 0 0 auto;
+}
+
+.btn-share[hidden] {
+  display: none;
 }
 
 .btn-share:active {
