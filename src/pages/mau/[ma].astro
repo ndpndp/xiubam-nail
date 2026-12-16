@@ -1,0 +1,178 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image, getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import { duLieu, link, NHAN_NGUON, type Mau } from '../../lib/mau';
+
+// Tạo trang cho mọi mẫu, kể cả mẫu đã ẩn (để link cũ báo "không có trong thư viện").
+export const getStaticPaths = (async () => {
+  const { mau } = await duLieu();
+  return mau.map((m) => ({ params: { ma: m.ma }, props: { m } }));
+}) satisfies GetStaticPaths;
+
+const { m } = Astro.props as { m: Mau };
+
+let ogImage: string | undefined;
+if (!m.an && Astro.site) {
+  const og = await getImage({ src: m.anh[0], width: 1200, format: 'jpeg', quality: 80 });
+  ogImage = new URL(og.src, Astro.site).href;
+}
+const moTa = m.an
+  ? 'Mẫu này hiện không có trong thư viện.'
+  : [NHAN_NGUON[m.nguon], m.nhom.map((n) => n.ten).join(', '), m.ghiChu].filter(Boolean).join(' · ');
+---
+
+<Layout title={m.an ? 'Mẫu không còn trong thư viện' : `${m.ma} – ${m.ten}`} description={moTa} ogImage={ogImage} noindex={m.an}>
+  <main class="container detail">
+    <a class="back" id="ve-thu-vien" href={link('')}>← Thư viện</a>
+
+    {
+      m.an ? (
+        <div class="empty">
+          <p>Mẫu này hiện không có trong thư viện</p>
+          <a class="btn" href={link('')}>Xem thư viện</a>
+        </div>
+      ) : (
+        <>
+          <div class="photos">
+            <Image
+              src={m.anh[0]}
+              alt={`${m.ma} – ${m.ten}`}
+              widths={[640, 1080, 1440]}
+              sizes="(min-width: 680px) 640px, 100vw"
+              format="webp"
+              quality={82}
+              loading="eager"
+            />
+          </div>
+
+          <section class="info">
+            <p class="info-code">{m.ma}</p>
+            <h1 class="info-name">{m.ten}</h1>
+            <p class="info-tags">
+              <span class:list={['tag', 'static', m.nguon]}>{NHAN_NGUON[m.nguon]}</span>
+              {m.nhom.map((n) => (
+                <a class="tag group" href={link(`nhom/${n.id}/`)}>
+                  {n.ten}
+                </a>
+              ))}
+            </p>
+            {m.ghiChu && <p class="note">{m.ghiChu}</p>}
+          </section>
+
+          <div class="manual" id="sao-chep-tay" hidden>
+            <p>Trình duyệt không cho sao chép tự động. Chạm giữ vào ô dưới, chọn <b>Sao chép</b>:</p>
+            <textarea readonly rows="2"></textarea>
+          </div>
+
+          {m.anh.length > 1 && (
+            <section class="more-photos">
+              <h2>Ảnh khác của mẫu</h2>
+              <div class="photos">
+                {m.anh.slice(1).map((a, i) => (
+                  <Image
+                    src={a}
+                    alt={`${m.ma} – ${m.ten} (ảnh ${i + 2}/${m.anh.length})`}
+                    widths={[640, 1080, 1440]}
+                    sizes="(min-width: 680px) 640px, 100vw"
+                    format="webp"
+                    quality={82}
+                    loading="lazy"
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          <div class="copy-bar">
+            <button type="button" class="btn btn-primary" id="sao-chep" data-ma={m.ma} data-ten={m.ten}>
+              Sao chép mẫu
+            </button>
+            <p class="hint">Dán vào cuộc trò chuyện Zalo với thợ</p>
+          </div>
+
+          <p class="toast" id="thong-bao" role="status" aria-live="polite"></p>
+        </>
+      )
+    }
+  </main>
+</Layout>
+
+<script>
+  // ---- Nút "← Thư viện": quay về đúng nhóm đang lọc ----
+  const back = document.getElementById('ve-thu-vien') as HTMLAnchorElement | null;
+  const thuVien = sessionStorage.getItem('thu-vien');
+  if (back && thuVien) {
+    back.href = thuVien;
+    back.addEventListener('click', (e) => {
+      // Vừa đi từ trang thư viện sang → dùng nút Back của trình duyệt để giữ cả vị trí cuộn.
+      try {
+        const ref = new URL(document.referrer);
+        if (ref.origin === location.origin && ref.pathname === thuVien && history.length > 1) {
+          e.preventDefault();
+          history.back();
+        }
+      } catch {
+        /* không có referrer */
+      }
+    });
+  }
+
+  // ---- Sao chép mẫu ----
+  const btn = document.getElementById('sao-chep') as HTMLButtonElement | null;
+  const manual = document.getElementById('sao-chep-tay');
+  const toast = document.getElementById('thong-bao');
+
+  async function saoChep(text: string): Promise<boolean> {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      /* thử cách tiếp theo */
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  let toastTimer: number | undefined;
+  function thongBao(msg: string) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  btn?.addEventListener('click', async () => {
+    const url = location.origin + location.pathname; // bỏ tham số Zalo gắn thêm vào link
+    const text = `${btn.dataset.ma} – ${btn.dataset.ten}\n${url}`;
+    if (await saoChep(text)) {
+      if (manual) manual.hidden = true;
+      thongBao('Đã sao chép');
+      return;
+    }
+    if (manual) {
+      const ta = manual.querySelector('textarea')!;
+      ta.value = text;
+      manual.hidden = false;
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      manual.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+</script>

@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import { duLieu, link, NHAN_NGUON } from '../lib/mau';
+
+interface Props {
+  /** id nhóm đang lọc; bỏ trống = "Tất cả" */
+  nhomId?: string;
+}
+
+const { nhomId } = Astro.props;
+const { nhom, mau } = await duLieu();
+const hienThi = mau.filter((m) => !m.an && (!nhomId || m.nhom.some((n) => n.id === nhomId)));
+---
+
+<nav class="filter-bar" aria-label="Lọc theo nhóm">
+  <div class="filter-scroll">
+    <a class="chip" href={link('')} aria-current={!nhomId ? 'page' : undefined}>Tất cả</a>
+    {
+      nhom.map((n) => (
+        <a class="chip" href={link(`nhom/${n.id}/`)} aria-current={n.id === nhomId ? 'page' : undefined}>
+          {n.ten}
+        </a>
+      ))
+    }
+  </div>
+</nav>
+
+<main class="container">
+  {
+    hienThi.length === 0 ? (
+      <div class="empty">
+        <p>Chưa có mẫu trong nhóm này</p>
+        <a class="btn" href={link('')}>Xem tất cả</a>
+      </div>
+    ) : (
+      <>
+        <p class="count">{hienThi.length} mẫu</p>
+        <ul class="grid">
+          {hienThi.map((m, i) => (
+            <li>
+              <a class="card" href={link(`mau/${m.ma}/`)}>
+                <div class="card-img">
+                  <Image
+                    src={m.anh[0]}
+                    alt={`${m.ma} – ${m.ten}`}
+                    widths={[300, 480, 640]}
+                    sizes="(min-width: 760px) 240px, 50vw"
+                    format="webp"
+                    quality={75}
+                    loading={i < 4 ? 'eager' : 'lazy'}
+                  />
+                  <span class:list={['tag', m.nguon]}>{NHAN_NGUON[m.nguon]}</span>
+                </div>
+                <div class="card-body">
+                  <span class="code">{m.ma}</span>
+                  <span class="name">{m.ten}</span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</main>
+
+<script>
+  // Nhớ trang thư viện đang xem để nút "← Thư viện" ở trang chi tiết quay về đúng nhóm.
+  sessionStorage.setItem('thu-vien', location.pathname);
+  // Đưa nút nhóm đang chọn vào giữa hàng lọc.
+  document
+    .querySelector('.filter-bar [aria-current="page"]')
+    ?.scrollIntoView({ inline: 'center', block: 'nearest' });
+</script>

@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import ThuVien from '../../components/ThuVien.astro';
+import { duLieu } from '../../lib/mau';
+
+export const getStaticPaths = (async () => {
+  const { nhom } = await duLieu();
+  return nhom.map((n) => ({ params: { id: n.id }, props: { ten: n.ten } }));
+}) satisfies GetStaticPaths;
+
+const { id } = Astro.params;
+const { ten } = Astro.props;
+---
+
+<Layout title={ten}>
+  <ThuVien nhomId={id} />
+</Layout>

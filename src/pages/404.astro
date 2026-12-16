@@ -1,0 +1,13 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { link } from '../lib/mau';
+---
+
+<Layout title="Không tìm thấy trang" noindex>
+  <main class="container">
+    <div class="empty">
+      <p>Không tìm thấy trang hoặc mẫu này</p>
+      <a class="btn" href={link('')}>Xem thư viện</a>
+    </div>
+  </main>
+</Layout>

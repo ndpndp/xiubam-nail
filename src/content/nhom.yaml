@@ -1,0 +1,21 @@
+# Các nhóm mẫu hiển thị trên hàng lọc, theo đúng thứ tự dưới đây.
+# id: dùng trong link (chữ thường, không dấu, nối bằng dấu gạch ngang)
+# ten: tên hiển thị
+- id: son-tron
+  ten: Sơn Trơn
+- id: son-ve
+  ten: Sơn Vẽ
+- id: mat-meo
+  ten: Mắt Mèo
+- id: dinh-da
+  ten: Đính Đá
+- id: design
+  ten: Design
+- id: trang-guong
+  ten: Tráng Gương
+- id: french
+  ten: French
+- id: nail-chan
+  ten: Nail Chân
+- id: nail-box
+  ten: Nail Box

@@ -1,0 +1,95 @@
+# Album mẫu nail
+
+Trang web tĩnh để thợ gửi album mẫu nail cho khách bằng một link. Khách xem và lọc mẫu trên điện thoại, mở chi tiết, bấm **Sao chép mẫu** rồi dán vào Zalo cho thợ.
+
+Site không có tài khoản, không có database và không cần đăng nhập. Mỗi mẫu là một thư mục ảnh kèm một file thông tin nằm ngay trong repo. Mỗi khi repo thay đổi, GitHub Pages hoặc Netlify tự build lại và đăng site.
+
+---
+
+## 1. Thêm mẫu mới
+
+Mỗi mẫu là một thư mục trong `src/content/mau/`, đặt tên theo **mã mẫu**:
+
+```
+src/content/mau/
+  N024/
+    thong-tin.yaml   ← tên, nhóm, nhãn, ghi chú
+    1.jpg            ← ảnh bìa (file đứng đầu theo tên)
+    2.jpg            ← ảnh phụ (không bắt buộc)
+```
+
+**Các bước:**
+1. Lấy mã kế tiếp. Ví dụ đang có tới `N240` thì mẫu mới là `N241`. Trong thư viện, "Mẫu đã làm" hiện trước "Ảnh tham khảo"; trong mỗi loại, mã lớn hơn hiện trước.
+2. Tạo thư mục `N024` rồi bỏ ảnh vào:
+   - Từ 1 đến 5 ảnh, định dạng JPG, PNG hoặc WebP.
+   - Ảnh được sắp theo tên file, file đầu tiên là ảnh bìa. Nên đặt tên `1.jpg`, `2.jpg`…
+   - Không cần tự thu nhỏ ảnh, lúc build site tự làm việc đó.
+3. Tạo file `thong-tin.yaml` trong thư mục đó:
+
+```yaml
+ten: Mắt mèo hồng
+nhom: [mat-meo]            # một hoặc nhiều nhóm, ví dụ [mat-meo, dinh-da]
+nguon: mau-da-lam          # mau-da-lam = "Mẫu đã làm", anh-tham-khao = "Ảnh tham khảo"
+ghi_chu: Đổi được màu nền  # không bắt buộc, xoá dòng nếu không cần
+```
+
+4. Commit lên nhánh `main`. Khoảng 1–2 phút sau site sẽ cập nhật.
+
+> **Thêm mẫu ngay trên điện thoại:** mở repo trên github.com bằng trình duyệt, vào `src/content/mau/`, chọn **Add file → Upload files** để tải ảnh lên. Đổi đường dẫn thành `N024/1.jpg` để tạo thư mục mới. Sau đó chọn **Add file → Create new file**, đặt tên `N024/thong-tin.yaml` và dán nội dung như trên.
+
+> **Ảnh iPhone (.HEIC):** site chưa nhận HEIC. Trên iPhone vào **Cài đặt → Camera → Định dạng → Tương thích nhất** để chụp ra JPG. Cũng có thể chia sẻ ảnh qua Zalo hoặc Messenger rồi lưu lại, ảnh lưu về sẽ là JPG.
+
+## 2. Sửa, ẩn và hiện lại mẫu
+
+| Muốn | Làm |
+|---|---|
+| Đổi tên, nhóm, nhãn, ghi chú | Sửa `thong-tin.yaml`. Mã và link giữ nguyên. |
+| Thay ảnh | Thay hoặc xóa file ảnh trong thư mục của mẫu. |
+| **Ẩn mẫu** | Thêm dòng `an: true` vào `thong-tin.yaml`. Mẫu biến mất khỏi thư viện, link cũ báo "Mẫu này hiện không có trong thư viện". |
+| Hiện lại | Xóa dòng `an: true` (hoặc đổi thành `an: false`). Mẫu dùng lại đúng mã và link cũ. |
+
+⚠️ **Không đổi tên thư mục của mẫu.** Tên thư mục chính là mã mẫu và là link khách đã nhận, ví dụ `…/mau/N024/`.
+
+## 3. Nhóm mẫu và tên hiển thị
+
+- **Nhóm:** sửa `src/content/nhom.yaml`. Thứ tự trong file cũng là thứ tự trên hàng lọc. `id` là phần nằm trong link, viết chữ thường, không dấu, nối bằng dấu gạch ngang.
+- **Tên thương hiệu và mô tả:** sửa `src/cai-dat.json`.
+
+## 4. Khi khai báo sai
+
+Nếu khai báo sai, build sẽ dừng và báo lỗi bằng tiếng Việt, chỉ rõ mẫu và trường bị sai. Site đang chạy vẫn giữ bản cũ. Ví dụ:
+
+```
+[Dữ liệu mẫu] Mẫu N024: nhóm "mat-meoo" không có trong src/content/nhom.yaml. Các nhóm hợp lệ: don-gian, mat-meo, …
+[Dữ liệu mẫu] Mẫu N024, ảnh "IMG_0001.HEIC": định dạng .heic chưa hỗ trợ. Hãy đổi sang JPG, PNG hoặc WebP.
+```
+
+Xem lỗi ở tab **Actions** của repo (với GitHub Pages) hoặc mục **Deploys** (với Netlify).
+
+## 5. Đăng site lần đầu
+
+### GitHub Pages
+1. Tạo repo trên GitHub rồi đẩy code lên nhánh `main`.
+2. Trong repo vào **Settings → Pages → Build and deployment → Source**, chọn **GitHub Actions**.
+3. Workflow `.github/workflows/deploy.yml` sẽ tự chạy. Link site có dạng `https://<tài-khoản>.github.io/<tên-repo>/`.
+
+### Netlify
+1. Vào [app.netlify.com](https://app.netlify.com), chọn **Add new site → Import an existing project**, rồi chọn repo GitHub.
+2. Netlify tự đọc `netlify.toml`, không cần chỉnh gì thêm. Link có dạng `https://<tên>.netlify.app/`, có thể gắn tên miền riêng sau.
+
+Chỉ cần chọn **một** trong hai nơi.
+
+## 6. Chạy thử trên máy
+
+```powershell
+npm install
+npm run dev       # http://localhost:4321, sửa mẫu là thấy ngay
+npm run build     # build ra thư mục dist/
+npm run preview   # xem bản build
+```
+
+## Dữ liệu hiện có
+
+- Có 240 mẫu (`N001`–`N240`) nhập từ `anh-moi/nail`, chia vào 9 nhóm. Nhãn được đoán theo watermark: ảnh "Trâm Xíu Nail" hoặc ảnh chụp ở cùng bối cảnh là "Mẫu đã làm"; ảnh mang watermark tiệm khác là "Ảnh tham khảo".
+- `anh-moi/bang-doi-chieu.json` ghi mã mẫu ứng với file ảnh gốc nào, để tra khi cần sửa.
+- Thư mục `anh-moi/` không được đưa lên git (đã thêm vào `.gitignore`).

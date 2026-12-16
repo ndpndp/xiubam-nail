@@ -1,0 +1,45 @@
+---
+import caiDat from '../cai-dat.json';
+import { link } from '../lib/mau';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string; // URL tuyệt đối
+  noindex?: boolean;
+}
+
+const { title, description = caiDat.mo_ta, ogImage, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} · ${caiDat.ten_hien_thi}` : caiDat.ten_hien_thi;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff6f8" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href={link('favicon.svg')} />
+
+    <!-- Ảnh xem trước khi dán link vào Zalo / Messenger -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={caiDat.ten_hien_thi} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:locale" content="vi_VN" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href={link('')}>{caiDat.ten_hien_thi}</a>
+    </header>
+    <slot />
+  </body>
+</html>
