@@ -282,7 +282,7 @@ a {
 /* ---------- Trang chi tiết ---------- */
 .detail {
   max-width: 640px;
-  padding-bottom: calc(120px + var(--safe-bottom));
+  padding-bottom: calc(176px + var(--safe-bottom));
 }
 
 .back {
@@ -373,8 +373,21 @@ a {
   text-align: center;
 }
 
-.copy-bar .btn-primary {
+.copy-bar .btn-primary,
+.copy-bar .btn-share {
   max-width: 608px;
+}
+
+/* Nút "Gửi Trâm Xíu": nút viền, nằm dưới nút Sao chép mẫu */
+.btn-share {
+  width: 100%;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 1.05rem;
+}
+
+.btn-share:active {
+  background: var(--brand-soft);
 }
 
 .hint {
@@ -409,11 +422,14 @@ a {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(110px + var(--safe-bottom));
+  bottom: calc(166px + var(--safe-bottom));
   z-index: 30;
+  width: max-content;
+  max-width: calc(100vw - 32px);
   margin: 0;
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: 20px;
+  text-align: center;
   background: #2b1d22;
   color: #fff;
   font-weight: 600;

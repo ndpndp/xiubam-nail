@@ -31,6 +31,8 @@ const mau = defineCollection({
     }),
     ghi_chu: z.string().trim().max(300, 'Ghi chú tối đa 300 ký tự').optional(),
     an: z.boolean().default(false),
+    // Dùng cho scripts/watermark.mjs: false = không chèn watermark (ảnh có logo TikTok, tiệm khác…).
+    watermark: z.boolean({ error: 'watermark phải là true hoặc false' }).default(true),
   }),
 });
 

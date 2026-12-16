@@ -31,9 +31,20 @@ ten: Mắt mèo hồng
 nhom: [mat-meo]            # một hoặc nhiều nhóm, ví dụ [mat-meo, dinh-da]
 nguon: mau-da-lam          # mau-da-lam = "Mẫu đã làm", anh-tham-khao = "Ảnh tham khảo"
 ghi_chu: Đổi được màu nền  # không bắt buộc, xoá dòng nếu không cần
+watermark: false           # chỉ thêm khi ảnh có logo TikTok / tiệm khác / đã có watermark Trâm Xíu
 ```
 
-4. Commit lên nhánh `main`. Khoảng 1–2 phút sau site sẽ cập nhật.
+4. Chèn watermark "♥ Trâm Xíu" vào ảnh trước khi commit (xem mục dưới).
+5. Commit lên nhánh `main`. Khoảng 1–2 phút sau site sẽ cập nhật.
+
+> **Watermark "♥ Trâm Xíu":** trên máy, mở PowerShell trong thư mục project và chạy `npm run watermark`. Lệnh này chèn trái tim trắng và chữ "Trâm Xíu" viết tay, đặt chéo ở góc dưới bên phải, vào **mọi ảnh chưa có watermark**. Nó ghi đè thẳng lên file ảnh, và bỏ qua mẫu có dòng `watermark: false`.
+> - Ảnh có logo TikTok, Xiaohongshu (小红书), logo tiệm khác, hoặc đã có sẵn chữ Trâm Xíu: thêm dòng `watermark: false` vào `thong-tin.yaml` **trước khi** chạy lệnh.
+> - Ảnh đã chèn rồi sẽ được bỏ qua, nên chạy lại bao nhiêu lần cũng được.
+> - Muốn xem trước mà không sửa ảnh: `npm run watermark -- --thu D:\xem-thu N241`.
+> - Nhớ giữ lại ảnh gốc chưa có watermark ở chỗ khác, ví dụ `anh-moi/`.
+> - Font chữ là Great Vibes (giấy phép OFL), nằm ở `scripts/fonts/`.
+>
+> Ảnh tải lên trực tiếp trên github.com sẽ **không** tự có watermark. Khi nào dùng máy tính, hãy pull về, chạy `npm run watermark` rồi commit lại.
 
 > **Thêm mẫu ngay trên điện thoại:** mở repo trên github.com bằng trình duyệt, vào `src/content/mau/`, chọn **Add file → Upload files** để tải ảnh lên. Đổi đường dẫn thành `N024/1.jpg` để tạo thư mục mới. Sau đó chọn **Add file → Create new file**, đặt tên `N024/thong-tin.yaml` và dán nội dung như trên.
 
@@ -90,6 +101,6 @@ npm run preview   # xem bản build
 
 ## Dữ liệu hiện có
 
-- Có 240 mẫu (`N001`–`N240`) nhập từ `anh-moi/nail`, chia vào 9 nhóm. Nhãn được đoán theo watermark: ảnh "Trâm Xíu Nail" hoặc ảnh chụp ở cùng bối cảnh là "Mẫu đã làm"; ảnh mang watermark tiệm khác là "Ảnh tham khảo".
+- Có 238 mẫu (`N001`–`N240`, đã xoá `N095`, `N096`; mẫu mới vẫn đánh tiếp từ `N241`, không dùng lại mã đã xoá) nhập từ `anh-moi/nail`, chia vào 9 nhóm. Nhãn được đoán theo watermark: ảnh "Trâm Xíu Nail" hoặc ảnh chụp ở cùng bối cảnh là "Mẫu đã làm"; ảnh mang watermark tiệm khác là "Ảnh tham khảo".
 - `anh-moi/bang-doi-chieu.json` ghi mã mẫu ứng với file ảnh gốc nào, để tra khi cần sửa.
 - Thư mục `anh-moi/` không được đưa lên git (đã thêm vào `.gitignore`).

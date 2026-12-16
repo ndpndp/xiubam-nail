@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { Image, getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
+import caiDat from '../../cai-dat.json';
 import { duLieu, link, NHAN_NGUON, type Mau } from '../../lib/mau';
 
 // Tạo trang cho mọi mẫu, kể cả mẫu đã ẩn (để link cũ báo "không có trong thư viện").
@@ -88,7 +89,14 @@ const moTa = m.an
             <button type="button" class="btn btn-primary" id="sao-chep" data-ma={m.ma} data-ten={m.ten}>
               Sao chép mẫu
             </button>
-            <p class="hint">Dán vào cuộc trò chuyện Zalo với thợ</p>
+            <button type="button" class="btn btn-share" id="gui-tho">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
+                <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+              </svg>
+              Gửi {caiDat.ten_tho}
+            </button>
+            <p class="hint">Chọn Zalo hoặc Messenger để gửi mẫu cho thợ</p>
           </div>
 
           <p class="toast" id="thong-bao" role="status" aria-live="polite"></p>
@@ -157,9 +165,32 @@ const moTa = m.an
     toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2200);
   }
 
+  // Link sạch (bỏ tham số Zalo/Messenger gắn thêm vào link) và dòng "mã – tên".
+  const linkMau = () => location.origin + location.pathname;
+  const tenMau = () => `${btn?.dataset.ma} – ${btn?.dataset.ten}`;
+
+  // ---- Gửi cho thợ: mở bảng chia sẻ của điện thoại (Zalo, Messenger…) ----
+  const gui = document.getElementById('gui-tho') as HTMLButtonElement | null;
+  gui?.addEventListener('click', async () => {
+    const data = { title: tenMau(), text: tenMau(), url: linkMau() };
+    if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+      try {
+        await navigator.share(data);
+      } catch {
+        /* khách bấm huỷ hoặc trình duyệt chặn: không làm gì */
+      }
+      return;
+    }
+    // Trình duyệt không có bảng chia sẻ (thường là máy tính): sao chép để khách tự dán.
+    if (await saoChep(`${tenMau()}\n${linkMau()}`)) {
+      thongBao('Đã sao chép, mở Zalo hoặc Messenger rồi dán cho thợ');
+    } else {
+      btn?.click();
+    }
+  });
+
   btn?.addEventListener('click', async () => {
-    const url = location.origin + location.pathname; // bỏ tham số Zalo gắn thêm vào link
-    const text = `${btn.dataset.ma} – ${btn.dataset.ten}\n${url}`;
+    const text = `${tenMau()}\n${linkMau()}`;
     if (await saoChep(text)) {
       if (manual) manual.hidden = true;
       thongBao('Đã sao chép');
