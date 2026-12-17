@@ -33,6 +33,10 @@ const mau = defineCollection({
     an: z.boolean().default(false),
     // Dùng cho scripts/watermark.mjs: false = không chèn watermark (ảnh có logo TikTok, tiệm khác…).
     watermark: z.boolean({ error: 'watermark phải là true hoặc false' }).default(true),
+    // Thẻ nổi bật: hot, new (có thể có cả hai). Bỏ trống = mẫu thường.
+    the: z
+      .array(z.enum(['hot', 'new'], { error: 'the chỉ nhận "hot" hoặc "new"' }))
+      .default([]),
   }),
 });
 

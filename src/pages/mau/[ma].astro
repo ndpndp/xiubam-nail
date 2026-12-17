@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { Image, getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import caiDat from '../../cai-dat.json';
+import TheNoiBat from '../../components/TheNoiBat.astro';
 import { duLieu, link, NHAN_NGUON, type Mau } from '../../lib/mau';
 
 // Tạo trang cho mọi mẫu, kể cả mẫu đã ẩn (để link cũ báo "không có trong thư viện").
@@ -48,7 +49,10 @@ const moTa = m.an
           </div>
 
           <section class="info">
-            <p class="info-code">{m.ma}</p>
+            <p class="info-code">
+              {m.ma}
+              <TheNoiBat the={m.the} inline />
+            </p>
             <h1 class="info-name">{m.ten}</h1>
             <p class="info-tags">
               <span class:list={['tag', 'static', m.nguon]}>{NHAN_NGUON[m.nguon]}</span>

@@ -15,6 +15,7 @@ const MA_HOP_LE = /^N\d{3,}$/;
 
 export type Nhom = { id: string; ten: string };
 export type NguonAnh = 'mau-da-lam' | 'anh-tham-khao';
+export type The = 'hot' | 'new';
 export type Mau = {
   ma: string;
   ten: string;
@@ -22,6 +23,7 @@ export type Mau = {
   nguon: NguonAnh;
   ghiChu?: string;
   an: boolean;
+  the: The[];
   anh: ImageMetadata[]; // anh[0] là ảnh bìa
 };
 
@@ -113,13 +115,16 @@ async function taiDuLieu() {
       nguon: e.data.nguon,
       ghiChu: e.data.ghi_chu || undefined,
       an: e.data.an,
+      the: e.data.the,
       anh,
     };
   });
 
-  // "Mẫu đã làm" hiện trước "Ảnh tham khảo"; trong mỗi loại, mẫu đăng mới (mã lớn hơn) hiện trước.
+  // Thứ tự: Hot → New → mẫu thường. Trong mỗi bậc, "Mẫu đã làm" trước "Ảnh tham khảo",
+  // rồi mẫu đăng mới (mã lớn hơn) trước.
+  const bac = (m: Mau) => (m.the.includes('hot') ? 0 : m.the.includes('new') ? 1 : 2);
   const uuTien = (m: Mau) => (m.nguon === 'mau-da-lam' ? 0 : 1);
-  mau.sort((a, b) => uuTien(a) - uuTien(b) || soCuaMa(b.ma) - soCuaMa(a.ma));
+  mau.sort((a, b) => bac(a) - bac(b) || uuTien(a) - uuTien(b) || soCuaMa(b.ma) - soCuaMa(a.ma));
   return { nhom, mau };
 }
 

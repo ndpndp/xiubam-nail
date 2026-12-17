@@ -19,7 +19,7 @@ src/content/mau/
 ```
 
 **Các bước:**
-1. Lấy mã kế tiếp. Ví dụ đang có tới `N381` thì mẫu mới là `N382`. Trong thư viện, "Mẫu đã làm" hiện trước "Ảnh tham khảo"; trong mỗi loại, mã lớn hơn hiện trước.
+1. Lấy mã kế tiếp. Ví dụ đang có tới `N381` thì mẫu mới là `N382`. Thứ tự trong thư viện: mẫu **HOT** trước, rồi mẫu **NEW**, rồi mẫu thường. Trong mỗi bậc, "Mẫu đã làm" hiện trước "Ảnh tham khảo", rồi mã lớn hơn hiện trước.
 2. Tạo thư mục `N024` rồi bỏ ảnh vào:
    - Từ 1 đến 5 ảnh, định dạng JPG, PNG hoặc WebP.
    - Ảnh được sắp theo tên file, file đầu tiên là ảnh bìa. Nên đặt tên `1.jpg`, `2.jpg`…
@@ -32,6 +32,7 @@ nhom: [mat-meo]            # một hoặc nhiều nhóm, ví dụ [mat-meo, dinh
 nguon: mau-da-lam          # mau-da-lam = "Mẫu đã làm", anh-tham-khao = "Ảnh tham khảo"
 ghi_chu: Đổi được màu nền  # không bắt buộc, xoá dòng nếu không cần
 watermark: false           # chỉ thêm khi ảnh có logo TikTok / tiệm khác / đã có watermark Trâm Xíu
+the: [new]                 # không bắt buộc: [hot], [new] hoặc [hot, new]
 ```
 
 4. Chèn watermark "♥ Trâm Xíu" vào ảnh trước khi commit (xem mục dưới).
@@ -58,6 +59,8 @@ watermark: false           # chỉ thêm khi ảnh có logo TikTok / tiệm khá
 | Thay ảnh | Thay hoặc xóa file ảnh trong thư mục của mẫu. |
 | **Ẩn mẫu** | Thêm dòng `an: true` vào `thong-tin.yaml`. Mẫu biến mất khỏi thư viện, link cũ báo "Mẫu này hiện không có trong thư viện". |
 | Hiện lại | Xóa dòng `an: true` (hoặc đổi thành `an: false`). Mẫu dùng lại đúng mã và link cũ. |
+| **Gắn thẻ HOT / NEW** | Thêm dòng `the: [hot]`, `the: [new]` hoặc `the: [hot, new]`. Thẻ hiện ở góc trái trên ảnh và cạnh mã mẫu; mẫu có thẻ được đưa lên đầu. |
+| Bỏ thẻ | Xóa dòng `the: …`. Mẫu về lại chỗ của mẫu thường. |
 
 ⚠️ **Không đổi tên thư mục của mẫu.** Tên thư mục chính là mã mẫu và là link khách đã nhận, ví dụ `…/mau/N024/`.
 
@@ -101,6 +104,6 @@ npm run preview   # xem bản build
 
 ## Dữ liệu hiện có
 
-- Có 379 mẫu (`N001`–`N381`, đã xoá `N095`, `N096`; mẫu mới đánh tiếp từ `N382`, không dùng lại mã đã xoá), chia vào 9 nhóm. `N001`–`N240` nhập từ `anh-moi/nail`, `N241`–`N243` thêm tay, `N244`–`N381` nhập từ `anh-moi/moi` (đều là ảnh tham khảo, `watermark: false`). Mẫu có watermark Trâm Xíu được để nhãn "Mẫu đã làm"; ảnh mang watermark tiệm khác là "Ảnh tham khảo".
+- Có 379 mẫu (`N001`–`N381`, đã xoá `N095`, `N096`; mẫu mới đánh tiếp từ `N382`, không dùng lại mã đã xoá), chia vào 9 nhóm. `N001`–`N240` nhập từ `anh-moi/nail`, `N241`–`N243` thêm tay, `N244`–`N381` nhập từ `anh-moi/moi` (đều là ảnh tham khảo, `watermark: false`, gắn thẻ NEW). Thẻ HOT: N356, N355, N352, N327, N324, N315, N255. Mẫu có watermark Trâm Xíu được để nhãn "Mẫu đã làm"; ảnh mang watermark tiệm khác là "Ảnh tham khảo".
 - `anh-moi/bang-doi-chieu.json` ghi mã mẫu ứng với file ảnh gốc nào, để tra khi cần sửa.
 - Thư mục `anh-moi/` không được đưa lên git (đã thêm vào `.gitignore`).

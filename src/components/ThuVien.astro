@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import TheNoiBat from './TheNoiBat.astro';
 import { duLieu, link, NHAN_NGUON } from '../lib/mau';
 
 interface Props {
@@ -50,6 +51,7 @@ const hienThi = mau.filter((m) => !m.an && (!nhomId || m.nhom.some((n) => n.id =
                     loading={i < 4 ? 'eager' : 'lazy'}
                   />
                   <span class:list={['tag', m.nguon]}>{NHAN_NGUON[m.nguon]}</span>
+                  <TheNoiBat the={m.the} />
                 </div>
                 <div class="card-body">
                   <span class="code">{m.ma}</span>
