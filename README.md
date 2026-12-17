@@ -19,7 +19,7 @@ src/content/mau/
 ```
 
 **Các bước:**
-1. Lấy mã kế tiếp. Ví dụ đang có tới `N240` thì mẫu mới là `N241`. Trong thư viện, "Mẫu đã làm" hiện trước "Ảnh tham khảo"; trong mỗi loại, mã lớn hơn hiện trước.
+1. Lấy mã kế tiếp. Ví dụ đang có tới `N381` thì mẫu mới là `N382`. Trong thư viện, "Mẫu đã làm" hiện trước "Ảnh tham khảo"; trong mỗi loại, mã lớn hơn hiện trước.
 2. Tạo thư mục `N024` rồi bỏ ảnh vào:
    - Từ 1 đến 5 ảnh, định dạng JPG, PNG hoặc WebP.
    - Ảnh được sắp theo tên file, file đầu tiên là ảnh bìa. Nên đặt tên `1.jpg`, `2.jpg`…
@@ -101,6 +101,6 @@ npm run preview   # xem bản build
 
 ## Dữ liệu hiện có
 
-- Có 238 mẫu (`N001`–`N240`, đã xoá `N095`, `N096`; mẫu mới vẫn đánh tiếp từ `N241`, không dùng lại mã đã xoá) nhập từ `anh-moi/nail`, chia vào 9 nhóm. Nhãn được đoán theo watermark: ảnh "Trâm Xíu Nail" hoặc ảnh chụp ở cùng bối cảnh là "Mẫu đã làm"; ảnh mang watermark tiệm khác là "Ảnh tham khảo".
+- Có 379 mẫu (`N001`–`N381`, đã xoá `N095`, `N096`; mẫu mới đánh tiếp từ `N382`, không dùng lại mã đã xoá), chia vào 9 nhóm. `N001`–`N240` nhập từ `anh-moi/nail`, `N241`–`N243` thêm tay, `N244`–`N381` nhập từ `anh-moi/moi` (đều là ảnh tham khảo, `watermark: false`). Mẫu có watermark Trâm Xíu được để nhãn "Mẫu đã làm"; ảnh mang watermark tiệm khác là "Ảnh tham khảo".
 - `anh-moi/bang-doi-chieu.json` ghi mã mẫu ứng với file ảnh gốc nào, để tra khi cần sửa.
 - Thư mục `anh-moi/` không được đưa lên git (đã thêm vào `.gitignore`).
